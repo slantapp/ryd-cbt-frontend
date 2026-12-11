@@ -70,6 +70,18 @@ api.interceptors.response.use(
         }
       }
     }
+    const raw = String(error?.message || "");
+    const technical = /failed to fetch|network error|networkerror|load failed|typeerror|syntaxerror|unexpected token|request failed with status code|econnrefused/i;
+    if (!error.response) {
+      error.message = error.code === "ECONNABORTED" || /timeout/i.test(raw)
+        ? "This is taking too long. Check your connection and try again."
+        : "Couldn't connect to RYD. Check your connection and try again.";
+    } else if (technical.test(raw)) {
+      const apiText = error.response?.data?.error || error.response?.data?.message;
+      error.message = typeof apiText === "string" && apiText.trim() && !technical.test(apiText)
+        ? apiText
+        : "Something went wrong. Please try again.";
+    }
     return Promise.reject(error);
   }
 );

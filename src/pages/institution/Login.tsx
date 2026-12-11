@@ -118,9 +118,13 @@ export default function Login() {
           return;
         }
 
-        if (error.response?.data?.error) {
+        if (!error.response && /network error|failed to fetch|load failed|networkerror/i.test(error.message || "")) {
+          errorMessage = "Couldn't connect to RYD. Check your connection and try again.";
+        } else if (error.response?.data?.error) {
           errorMessage = error.response.data.error;
-        } else if (error.message) {
+        } else if (error.response?.data?.message) {
+          errorMessage = error.response.data.message;
+        } else if (error.message && error.message !== "Network Error") {
           errorMessage = error.message;
         }
 
